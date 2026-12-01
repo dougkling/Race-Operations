@@ -14,7 +14,7 @@ _collect_lock=threading.Lock()
 _link=None
 _link_at=0
 def link_state():return _link if time.monotonic()-_link_at<45 else None
-CHECKS=[('judge-cues','http://127.0.0.1:8766/health',True),('review-status','http://127.0.0.1:8765/health',False),('iis','http://127.0.0.1/index.asp',False)]
+CHECKS=[('judge-cues','http://127.0.0.1:8766/health',True),('review-status','http://127.0.0.1:8765/health',False),('iis','http://127.0.0.1/index.asp',False),('sponsor-overlay','http://127.0.0.1:8810/health',True)]
 PENDING=['connector','scoring']
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args):return None
@@ -44,6 +44,7 @@ def _collect(open_url=None):
     if require_ok and row['status']=='green':
      try:
       health=json.loads(body);row['status']='green' if health.get('ok') is True else 'yellow'
+      if cid=='sponsor-overlay' and row['status']=='green' and health.get('cloud_connected') is not True:row['status']='red'
       recording=health.get('integration',{}).get('recording');row['recording']=recording if type(recording) is bool else None
      except (ValueError,AttributeError):row['status']='yellow'
    row['latencyMs']=round((time.monotonic()-start)*1000)
