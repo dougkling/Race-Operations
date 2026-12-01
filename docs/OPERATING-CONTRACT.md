@@ -28,3 +28,30 @@ SponsorDeck OBS agent reports ok=true, cloud_connected=true, revision 321. WEED 
 ## Source provenance
 
 Initial Git files and older release packages are not necessarily identical to currently installed production. Before designating a repository commit as deployable production, compare its SHA-256 manifest and functional behavior against both machines. This contract does not claim that production source has already been archived.
+
+
+## CommandBridge: live machine source of truth
+
+CommandBridgePersonal is the intended machine-access and evidence channel for Cloud and OBS PCs. When its tools are available, use it **before** asking for copied console output or basing decisions on old release packages. Git stores reviewable source, while CommandBridge reports current deployment state. Neither substitutes for the other.
+
+Read-only inventory contract, per machine:
+- Device identity, online status, last heartbeat and health/degraded components
+- Installed application directories, source file SHA-256 hashes, release versions, and startup task names/triggers/principals
+- Active listening ports, health URLs, Cloud-to-OBS agent connection status and associated log locations
+- Time-stamped observation and provenance: CommandBridge result, endpoint observation, or user-provided output
+
+Managed applications:
+- Cloud: SponsorDeck Cloud, WEED Graphics Remote Cloud, Race Operations Backend and Cloud Agent
+- OBS: SponsorDeck OBS Agent and WEED Graphics Remote OBS Agent
+- Race Operations DVR Agent is NOT a prerequisite for SponsorDeck/WEED monitoring
+
+Reconciliation workflow:
+1. Read machine inventories through CommandBridge, if available.
+2. Compare live files with the corresponding private app Git repo; publish any newer source only after secret scanning and review.
+3. Produce a per-app drift report (machine version/hash vs Git version/hash).
+4. Make one scoped change, test it, and stage a Git commit or pull request in the owning repo.
+5. Deploy with explicit approval, backup and rollback; verify both machines through CommandBridge and health endpoints.
+6. Update the cross-project inventory so the next change does not repeat discovery.
+
+No remote operation should be inferred to have succeeded from a plan or a Git commit. CommandBridge remote access depends on the connector being installed and exposed in the current ChatGPT session; missing availability must be called out. Do not claim that creating this document provides live access or automates synchronization.
+
