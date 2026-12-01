@@ -27,6 +27,9 @@ def collect(config):
                     if c.get('requireOk') and row['status']=='green':
                         health=json.loads(body)
                         row['status']='green' if isinstance(health,dict) and health.get('ok') is True else 'yellow'
+                        if row['status']=='green' and c['id'] in ('sponsor-obs-link','weed-obs-link'):
+                            required=('agent_connected',) if c['id']=='sponsor-obs-link' else ('agent_connected','obs_connected')
+                            if not all(health.get(k) is True for k in required):row['status']='red'
                 if c['id']=='cloud-proxy' and c['url']=='http://127.0.0.1:8767/health' and row['status']=='green':
                     health=json.loads(body)
                     if isinstance(health,dict) and health.get('ok') is True:
